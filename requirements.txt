@@ -3,3 +3,6 @@ openai
 python-dotenv
 fastapi
 pydantic
+tenacity
+tiktoken
+streamlit
