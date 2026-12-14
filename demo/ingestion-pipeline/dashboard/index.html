@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retrieval eval bench</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="masthead">
+    <h1>Retrieval eval bench</h1>
+    <p class="sub" id="golden-line">Loading…</p>
+  </header>
+
+  <main>
+    <section class="panel run-panel" aria-labelledby="run-title">
+      <h2 id="run-title">Run an eval</h2>
+      <form id="run-form" class="run-form">
+        <label>Technique
+          <select id="run-mode" name="mode"></select>
+        </label>
+        <label class="grow">What did you change?
+          <input id="run-note" name="note" maxlength="200" placeholder="For example: new paraphrase prompt" autocomplete="off">
+        </label>
+        <button type="submit" id="run-button">Run eval</button>
+      </form>
+      <p id="run-status" class="status" role="status" aria-live="polite"></p>
+      <details id="run-log-box" hidden>
+        <summary>Run log</summary>
+        <pre id="run-log"></pre>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="score-title">
+      <h2 id="score-title">How each technique scores</h2>
+      <p class="hint" id="score-hint"></p>
+      <div class="scroll"><table id="scoreboard" class="scoreboard"></table></div>
+      <details class="explain">
+        <summary>What do these numbers mean?</summary>
+        <dl>
+          <dt>Right section ranked first</dt>
+          <dd>How many questions have one of their expected sections as the number 1 chunk.</dd>
+          <dt>Expected sections in top 3</dt>
+          <dd>For each question, the share of its expected sections that are among the 3 chunks sent to the LLM, averaged over all questions. 100% means nothing the answer needs is missing.</dd>
+          <dt>Top-3 chunks that are relevant</dt>
+          <dd>How many of the 3 chunks sent to the LLM are expected sections, averaged over all questions. Most questions expect only one section, so 100% is impossible; the best possible value is shown next to it.</dd>
+          <dt>Expected files in top 3</dt>
+          <dd>For each question, the share of its expected files that have at least one chunk among the 3 sent to the LLM.</dd>
+        </dl>
+      </details>
+    </section>
+
+    <section class="panel" aria-labelledby="moved-title">
+      <div class="section-head">
+        <h2 id="moved-title">What changed between two runs</h2>
+        <div class="pickers">
+          <label class="pick pick-a">From <select id="pick-a"></select></label>
+          <label class="pick pick-b">To <select id="pick-b"></select></label>
+        </div>
+      </div>
+      <p id="golden-warning" class="warning" hidden></p>
+      <div id="moved"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="watch-title">
+      <h2 id="watch-title">Watch list</h2>
+      <p class="hint">Rank of each expected section in every run, newest first.</p>
+      <p class="legend">
+        <span class="chip r1">1</span> first
+        <span class="chip r3">2–3</span> sent to the LLM
+        <span class="chip r5">4–5</span> just missed
+        <span class="chip r20">6–20</span> far down
+        <span class="chip rfar">21+</span> not found
+      </p>
+      <div class="scroll"><table id="watch" class="grid"></table></div>
+    </section>
+
+    <section class="panel" aria-labelledby="drill-title">
+      <div class="section-head">
+        <h2 id="drill-title">Question detail</h2>
+        <label class="pick">Question <select id="pick-q"></select></label>
+      </div>
+      <p id="drill-question" class="question"></p>
+      <div class="drill">
+        <div id="drill-a"></div>
+        <div id="drill-b"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="runs-title">
+      <div class="section-head">
+        <h2 id="runs-title">All runs</h2>
+        <label class="check"><input type="checkbox" id="show-old"> Show runs on older golden sets</label>
+      </div>
+      <div class="scroll"><table id="runs" class="runs"></table></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

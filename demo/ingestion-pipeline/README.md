@@ -63,12 +63,14 @@ On start it checks `.env` and that the vector store is built, then answers with 
 
 | Step | Command | What it does |
 |---|---|---|
-| 1. Tests | `python -m pytest` | 37 offline tests (no API calls) |
+| 1. Tests | `python -m pytest` | 53 offline tests (no API calls) |
 | 2. Ingest | `python mp2_rag.py --ingest` | Builds the vector store: 86 chunks from `docs/` embedded into `qdrant_data/`. Required once before steps 3–5. |
-| 3. **Validation harness** | `python -m evals.validate` | Answers each golden question end to end and prints, per question: cited source ✓/✗, facts matched, latency. Ends with `Source-match: N/20`. |
+| 3. **Validation harness** | `python -m evals.validate` | Answers each golden question end to end and prints, per question: cited source ✓/✗, facts matched, latency. Ends with `Source-match: N/21`. |
 | | `python -m evals.validate path/to/questions.jsonl` | Same, on another question file |
 | | `python mp2_rag.py --validate [golden\|predefined]` | Same harness on the golden set and `evals/predefined_questions.jsonl` (5 questions not in the golden set); no argument runs both |
-| 4. Retrieval eval | `python -m evals.retrieval_eval --mode hybrid` | Hit@k / Recall@k (k = 1, 3, 5) at section and file level; writes a Markdown report to `evals/results/` |
+| 4. **Eval dashboard** | `python -m dashboard.server` | Opens http://127.0.0.1:8765: compare any two runs (metric bars with the best possible value marked), watch-list ranks across runs, per-question detail, and a Run button for dense / hybrid / fusion with a note on what changed. Standard library only. |
+| | `python -m evals.retrieval_eval --mode hybrid --note "what changed"` | Same retrieval eval from the terminal: Hit@k / Recall@k / Precision@k (k = 1, 3, 5) at section and file level. Saved as a run in `evals/eval_runs.db`; `--compare <run id>`; `--report` also writes the old Markdown file |
+| | `python -m evals.retrieval_eval --mode fusion --compare <run id>` | RAG-Fusion experiment: question + 3 cached LLM paraphrases (`evals/query_variants.jsonl`), hybrid per query, fused with RRF. Shows a watch list of expected-section ranks (GS-001, 015, 017, 018, 021) |
 | 5. Answer report | `python -m evals.generate_answers` | All golden answers with their context, citations and checks; writes `evals/results/answers_<timestamp>.md` and `.jsonl` |
 | 6. Walkthrough | open `pipeline_walkthrough.ipynb` | Every step cell by cell (needs `pip install ipykernel tiktoken`; select the `.venv` kernel) |
 
@@ -87,13 +89,14 @@ One JSON object per line. The harness accepts either field style:
 
 The golden set is `evals/golden_set.jsonl` (20 questions: 14 easy, 4 medium, 2 hard).
 
-## Current results (golden set)
+## Current results (golden set v3, 21 questions)
 
 | Measure | Result |
 |---|---|
-| Source-match (expected file cited) | 20/20 |
+| Source-match (expected file cited) | 20/20 on v2 (v3 with GS-021 not yet run) |
 | Facts matched (case-insensitive substring) | about 50/66 |
-| Retrieval, hybrid: section Hit@1 / Recall@3 | 0.90 / 0.95 |
+| Retrieval, hybrid: section Hit@1 / Recall@3 | 0.90 / 0.94 |
+| Retrieval, hybrid: Precision@3, section (best possible) / file | 0.41 (0.46) / 0.86 |
 | Latency per question | about 3–7 s |
 
 ## Notes
@@ -108,15 +111,19 @@ The golden set is `evals/golden_set.jsonl` (20 questions: 14 easy, 4 medium, 2 h
 src/chunking/chunking.py     front matter + one chunk per heading section, chunk ids
 src/embedding/embedding.py   text-embedding-3-small (1536 dims)
 src/vector_store/store.py    Qdrant local collection md_calc_specs
-src/retrieval/               BM25 (rank_bm25) and RRF fusion with dense search
+src/retrieval/               BM25 (rank_bm25) and RRF fusion with dense search; multi_query.py = RAG-Fusion (eval only)
 src/generation/              system prompt, context formatting, gpt-4o-mini call
 src/answer.py                answer(question, k=3): retrieval + generation, one call
 mp2_rag.py                   terminal entry point: --ingest, ask questions, --validate
 src/ingest.py                load_chunks() (used by mp2_rag.py --ingest) and a standalone ingest script
 evals/validate.py            validation harness
 evals/retrieval_eval.py      retrieval metrics
+evals/run_store.py           SQLite store of eval runs (evals/eval_runs.db)
+dashboard/                   local eval dashboard: server.py (stdlib) + index.html, app.js, style.css
 evals/generate_answers.py    answer report
-evals/golden_set.jsonl       golden questions
+evals/golden_set.jsonl       golden questions (live version; see evals/golden_sets/)
+evals/query_variants.jsonl   cached paraphrases for --mode fusion (delete a line to regenerate it)
+evals/golden_sets/           frozen versions (golden_set_v1 to v3) + CHANGELOG.md
 evals/predefined_questions.jsonl  5 extra questions (formula lookups) with answers and sources
 tests/                       offline tests
 docs/                        the 12 Markdown calculation specs (the corpus)
