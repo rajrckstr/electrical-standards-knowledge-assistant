@@ -1,0 +1,152 @@
+# Learning Progress
+
+## Pending decision
+- Judge rubric design deferred by learner.
+- Deferred by learner (2026-12-14): retry guard for proxy JSONDecodeError in generate_answer. Validation run stopped at GS-019 when the Vocareum proxy returned a corrupted 200 body; the SDK max_retries does not cover this. Same prompt resent 3x was fine. Workaround: re-run the cell.
+- Earlier (closed): identifier eval set considered, not built; hybrid kept on reasoning.
+- AI correction: Ik3max/IK3Max appears in files 06 (SCC-01, SCC-07) and 11 — not 05/12 as AI said earlier.
+- Baseline report (old GS-019 label): demo/ingestion-pipeline/evals/results/retrieval_20261211_192830.txt.
+- Deferred: item 18 wording / exact-phrase brittleness (items 11, 18) until generation-judge step; 04 front matter YAML splits "Eq. 10, 11, 15, 16" (learner's data; not edited); learner's print(chunks) in src/ingest.py left as is.
+- Parked by learner choice (2026-12-06): table PDF path. Its open questions: cross-table selection + where parsed tables live for lookup(); method_of_installation filter vs row-per-size chunks; rebuilding rows from pdfplumber column-joined cells; missing-cell alignment; per-row material sections; title from page text; per-table config cost. Plan doc: ~/Downloads/rag_table_chunking_explorer.html.
+- Also still open: idempotency gaps; generation step of query path.
+- Golden set (2026-12-09): learner specified fields question, ideal_answer, source, must_include, must_not_include, difficulty; 20 items, 70/20/10 easy/medium/hard with edge cases, md corpus only, JSONL. AI wrote demo/ingestion-pipeline/evals/golden_set.jsonl (location AI-chosen; source = list of file names only (learner decision 2026-12-10; section ids dropped); id field added at learner request (format GS-001…GS-020, AI-chosen)). Not yet decided: how must_include/must_not_include are scored (substring vs judge); whether source ids drive retrieval metrics.
+
+## Pipeline overview
+Introduced:
+- AI explained: RAGAS scores query-path output (contexts + answer); some metrics need references, some use LLM judge.
+- AI explained: embeddings capture topic not exact values (2.5 vs 25 mm² near-miss risk).
+- AI explained: embed + store run at ingest; metadata is stored as payload alongside vector, not embedded, unless written into chunk text.
+- AI stated facts: Chroma IDs are strings; Qdrant IDs must be uint or UUID; Chroma rejects None metadata values; older Chroma metadata scalar-only, Qdrant payload supports arrays.
+Demonstrated understanding:
+- Proposed type-specific chunking (row serialization for tables; structure-aware for md).
+- Raised metadata filtering and ingestion idempotency unprompted.
+- Query path: embed user query with same model, search store with metadata filter (generation step not yet described).
+- Domain reasoning: identified that the example question is ambiguous (loaded conductors missing), correctly cited 36 A (B.52.2) vs 32 A (B.52.4), proposed asking the user a clarifying question with options 2/3.
+Needs reinforcement:
+- Listed only parse+chunk as ingest-time; embed+store omitted. Generation step omitted from query path.
+- Described "embedding the chunks with metadata" (metadata is stored, not embedded).
+
+## Idempotency
+Introduced:
+- AI explained: chunk-level deterministic IDs (duplicate prevention) vs file-level change detection (skip unchanged docs / avoid re-embedding cost); stale vectors when content changes; add vs upsert semantics.
+Demonstrated understanding:
+- Learner proposed chunk_id = sha1(source | normalized lowercase whitespace-collapsed text)[:16] — content-derived deterministic ID.
+Needs reinforcement:
+- Stale-vector cleanup, file-level change detection, Qdrant ID format not yet addressed.
+
+## Evals
+Introduced:
+- AI explained hit@k, recall@k, MRR, term coverage; file-level golden sources limit hit/recall/MRR to file granularity.
+- AI mapped learner metrics to RAGAS: groundedness→faithfulness, answer relevancy→response relevancy, accuracy→factual/answer correctness (needs reference); format = custom rubric.
+- AI pointed out all chosen metrics are generation-side; retrieval-side options: context precision/recall or hit rate/recall@k with expected table/row ids.
+Demonstrated understanding:
+- Learner raised (2026-12-10) that retrieval metrics from the golden set should be computed in the ingestion step, unprompted.
+- Learner narrowed scope: not all RAGAS metrics; accuracy, groundedness, format, answer relevancy via LLM-as-judge.
+
+## Table chunking
+Introduced:
+- AI explained: retrieval-locates + lookup()-reads architecture adds a parsed-table store that must stay in sync with the vector index; changes the LLM's role to phrasing/citing.
+- AI showed verified mismatches between plan assumptions and real pdfplumber output (column-joined cells, vanished blanks, material sections, title outside tables).
+Demonstrated understanding (from learner's plan document; authorship/reasoning not yet explained in learner's own words):
+- Chunk unit: one size row per chunk, each value labelled with full column header path; injected table context (title, material, insulation, temperatures); explicit "not rated" lines.
+- Header resolution: drop all-empty columns, then fill merged header cells from left (colspan) / above (rowspan); classify rows (header / diagram / column-number / data).
+- Validation gate before indexing: row count, expected sizes, monotonic columns, per-table le_rules, dash pattern.
+- Query: regex size parse -> size filter; exact lookup() for value; ambiguous_column handling; parent/child summary chunk option; recall@3 and cells-per-chunk as comparison metrics.
+Needs reinforcement:
+- Plan built on synthetic B.52.10–13-shaped table; not yet reconciled with B.52.2–5 structure or cross-table selection.
+
+## Markdown chunking
+Introduced:
+- AI explained: recursive splitter is not section-aware; with sections 48–648 tokens it merges or cuts sections; section_id assignment across boundaries needs a rule; fenced formula blocks can be split.
+- AI noted metadata issues: inconsistent key casing, Standards list support in Chroma, doc_type constant for md, source path useful for stale cleanup.
+Demonstrated understanding:
+- Learner chose to start with a simple baseline (recursive chunking) and measure retrieval before choosing a structure-aware approach.
+- Learner selected a compact md metadata set (dropped tags).
+- AI explained: recursive splitter tries separators in priority order, re-splits oversize pieces with the next separator, then merges up to size with overlap; separators listed after " " are effectively unused.
+- AI explained: LLM judge measures retrieval only if it scores retrieved contexts; alternative is reference-based top-k check with expected section_ids.
+- Learner revised separators to drop " " and put "#" earlier (responded to priority-order explanation).
+- AI explained: golden `source` section ids enable LLM-free top-k retrieval check; judge should produce separate retrieval and generation scores.
+- AI explained: merge step packs pieces to target regardless of section; size cannot create section boundaries.
+- AI explained spanning-chunk labeling with a concrete NSI-01/NSI-02 example and three rules.
+- Learner asked for options on frontmatter, section_id, prepend, size; reviewed AI proposals grounded in golden-set analysis and confirmed the design (Design checkpoint, 2026-12-10). Confirmation = readiness, not demonstrated understanding of each addition.
+- Learner wrote a working heading-path structure-aware chunker (tracks heading levels, resets deeper levels on new heading).
+Needs reinforcement:
+- Spanning rule concept (learner reported confusion); resolved by switching to section-bounded chunks.
+- Expected larger size to fix section separation (size vs boundary rule).
+- Separator ordering semantics; section_id source (it is in the ## heading); spanning-chunk metadata rule; retrieval vs answer evaluation.
+
+## Golden set
+Implemented (2026-12-11, AI edited at learner's request): section_id list added to all 20 items; learner decisions: item 9 TW-02, 10 TW-03, 11 RLY-01, 19 CAR-01 (not CAR-02); sources trimmed (item 2 -> 01 only; 19 -> 01,03,06; 20 -> 04 only). Validated: all ids exist, files consistent.
+Demonstrated understanding:
+- Learner changed GS-019 CAR-01 -> CAR-02 based on which section's text answers the question (2026-12-11).
+- Learner reviewed the draft and made judgment calls on ambiguous mappings (definitions over worked examples; removed unsupported cited files).
+- Learner recognized file-level sources are insufficient for multi-file/multi-section items and proposed a separate section field in the golden set.
+Introduced:
+- AI analysis (2026-12-10): golden sources changed to file names only (section ids removed); 10/20 items depend on sections >1000 chars; 5/20 need 2+ sections (item 19 needs 4 sections across 3 files -> top_k >= 4); item 18 uses 09 intro; must_include "P = 1" (item 11) and "does not provide" (item 18) not found verbatim in cited files.
+
+## Idempotency and updates (Qdrant)
+Introduced:
+- AI explained: metadata is created at chunk time and written with the vector; content-hash IDs + upsert revive unchanged tombstoned chunks and leave edited ones tombstoned; tombstone-then-ingest ordering risk on partial failure; Qdrant is_empty/is_null filter; Qdrant point IDs must be uint or UUID.
+Demonstrated understanding:
+- Learner proposed soft-delete (tombstone with deleted_at) + per-document re-ingest + query-time filtering, unprompted.
+- Learner: embed each chunk once.
+- AI explained Qdrant point ID types and deterministic conversion options; Qdrant local mode (single-process folder lock, exact search, dev use).
+Needs reinforcement:
+- Ordering stated as embed -> then enrich with metadata (metadata exists at chunk time).
+- Qdrant point ID requirement (learner asked for explanation).
+
+## Retrieval baseline (implemented 2026-12-11)
+Demonstrated understanding:
+- Learner linked question generality to intro-chunk ranking (partly supported by evidence).
+- AI explained: embedding similarity reflects whole-chunk meaning, not answer containment.
+- AI explained: a multi-part question embeds to one blended vector dominated by its main topic; same-topic chunks crowd top-k; sub-fact chunks about other topics score low.
+Needs reinforcement:
+- Explaining causes rather than restating outcomes (Q2 answer).
+- Distinguishing "chunk contains the answer" from "chunk is semantically similar to the question" (learner hypothesized query-wording fix; experiment did not support it).
+- Results (evals/results/retrieval_20261211_192830.txt): section Hit@1/3/5 = 0.85/1.00/1.00, Recall@1/3/5 = 0.75/0.93/0.93; file Hit = 1.00, Recall = 0.97. Misses at k=1: GS-001, GS-015, GS-019 (intro chunk ranked first). Incomplete at k=5: GS-017 (RLY-04), GS-018 (MV-CS-intro), GS-019 (NSI-01, CAR-01; only file 06 retrieved).
+
+## Hybrid search (implemented 2026-12-12)
+Learner decisions: re-run dense baseline first; hybrid with RRF; rank_bm25 instead of fastembed (to see BM25 scores); per-chunk ranks in eval. Approved Implementation checkpoint (AI-proposed: BM25Okapi defaults, tokenizer, k=60, depth 20, src/retrieval/, --mode flag, offline tests).
+Introduced:
+- AI corrected earlier fact: Qdrant RRF default k = 2 (1/(rank+k-1)); k controls how much rank 1 dominates.
+- AI explained: rank_bm25 is in-memory (no sparse vectors in Qdrant), client-side fusion; tokenizer decides matches ("R/X ratio" -> r, x, ratio does not match rxratiosccmax).
+- AI feedback on risk prediction: GS-019 could only worsen by losing SCC-01/SCC-06; easy Hit@1 items were the other exposure.
+Demonstrated understanding:
+- Learner decided (2026-12-12): keep hybrid (dense + BM25), reasoning from expected user behaviour (users may type exact code identifiers and formula symbols) rather than golden-set metrics alone. Not yet verified by eval (no identifier-style golden items).
+- Learner asked how the BM25 tokenizer behaves before deciding (AI explained steps, identifier/decimal/prime splitting, no stemming, IDF/TF/length).
+- Learner predicted GS-019 risk from multi-source, multi-part question (mechanism partly stated).
+- Learner chose rank_bm25 to make BM25 scores inspectable (values transparency for analysis).
+Results: dense re-run evals/results/retrieval_20261212_180518.txt (same as baseline); hybrid evals/results/retrieval_hybrid_20261212_181315.txt: section Hit@1 0.85->0.90, Recall@1 0.75->0.76, Hit/Recall@3,5 unchanged; file Recall@5 0.97->0.98. Only GS-019 changed (SCC-01 now rank 1; MV-NSI-intro enters top 5 via BM25 rank 1; NSI-01 fused 12 (d35, s6); CAR-02 fused 33 (d39, s20)). GS-001 and GS-015 still intro-first (intro and target near-tied in both lists). Nothing got worse.
+
+## Eval report format (implemented 2026-12-12)
+Learner found the plain-text report unreadable; approved Markdown reports (AI-proposed: .md + JSON sidecar, terminal shows summary only, --compare <report> for change columns, dense mode also shows real rank of missed expected sections). Current pair: evals/results/retrieval_20261212_181733.{md,json} (dense) and retrieval_hybrid_20261212_181737.{md,json} (hybrid, compared vs dense).
+
+## Walkthrough notebook (implemented 2026-12-12)
+Learner requested a notebook to run each step and inspect outputs; approved AI proposal: demo/ingestion-pipeline/pipeline_walkthrough.ipynb (setup, parse, chunk, embed, store with RUN_INGEST flag, stored point/UUIDv5, BM25 per-token IDF breakdown, dense/BM25/hybrid side by side with d/s/h ranks, golden eval summary + rendered overview + one question, close). ipykernel 7.4.0 installed in root .venv. retrieval_eval.py refactored: load_golden(), rank_questions() shared by CLI and notebook. Verified: all cells executed in a kernel without errors; 21 tests pass.
+
+## Metadata filter in search (learner-written, reviewed 2026-12-13)
+Learner added to store.search(): Filter(must=[doc_type == "calc_spec", source MatchAny hardcoded CORPUS_SOURCES (12 files)]). Learner's print(chunks) etc. in ingest.py: keep (debugging, learner decision).
+AI review (verified on a copy of qdrant_data): filter currently a no-op (all 86 chunks match; identical results/order); applies to dense only — BM25 (scroll_all) unfiltered, so hybrid would mix filtered dense with unfiltered BM25 if the filter ever excluded something (simulated: dense 79 vs BM25 86); hardcoded list drifts when files added; fixed inside search() so no per-query filters; unused import qdrant_client.http.models. Asked learner: what is the filter for (always-on scope vs per-question narrowing), and where it should apply.
+Demonstrated understanding: learner implemented a Qdrant payload filter (FieldCondition, MatchValue, MatchAny, Filter(must)) unprompted.
+Outcome (2026-12-13): learner dropped the standards filter for now (field must be normalized first) and asked to remove the filter from search. AI removed the doc_type/source filter, CORPUS_SOURCES, unused imports, and the learner's in-progress scroll_all filter (filter=qmodels.MatchAny() — invalid: scroll takes scroll_filter, MatchAny requires any=). Verified: 21 tests pass; hybrid runs on a copy of qdrant_data (86/86/86).
+
+## Answer generation (implemented 2026-12-13)
+Learner decisions: top 5 chunks; context = text + section_id + source; learner's STRUCTURED_COT_PROMPT; new LLM call; replace GS-019. Approved AI additions: single header [chunk_id | section_id | source]; corpus examples (NSI-03, VD-01/02, out-of-scope refusal) + "format only" line; gpt-4o-mini temp 0 JSON mode, max_retries 3; src/generation/{prompt.py,llm.py}; evals/generate_answers.py (answers_<ts>.jsonl + .md, no-LLM checks); 6 offline tests (27 total pass).
+GS-019 replaced (AI draft, learner-requested): asymmetrical multi-core spacing s = √(d12 × d23) + R′L = R′(1 + ys + yp); CAR-04, CAR-06; hard.
+AI review of learner prompt: header described 3 ways; LV examples not in corpus and not following citation format; examples must avoid golden sections; 5-sentence cap vs GS-017; chunk_id hash copying risk.
+Results: retrieval (new GS-019) dense = hybrid: Hit@1 0.90, Recall@5 0.95, file Recall 1.00 (retrieval_20261213_141349 / retrieval_hybrid_20261213_141353). Answers (answers_20261213_141501): 20/20 valid JSON, 0 refusals, 0 citations outside context, 0 example-id copies, expected section cited 20/20, 3 answers list a citation without inline use (GS-001, 006, 020); GS-018 correctly reports missing tabulated value; GS-001 omits the Zq,min/Zq,max usage part of the ideal answer; GS-017 fits 5 sentences with all values.
+Top 3 (implemented 2026-12-13, learner decision; reasoning: Hit@3/Recall@3 = Hit@5/Recall@5, token saving): TOP_K = 3 in generate_answers.py (--top-k overrides); report labels use actual k. Run answers_20261213_142654: 20/20 JSON, 0 bad citations, expected cited 20/20, missing_information only GS-018 (same as top 5); input tokens 39,848 -> 31,634 (−21%); 9/20 answers identical, 11 reworded; GS-017 now takes all values from RLY-06 and Wlim from TW-08 (valid: TW-08 contains 452,660,902.829 A²s); GS-014 dropped the intro citation.
+
+## Validation harness (implemented 2026-12-13)
+Learner supplied validate_against() for project review; approved AI additions: evals/validate.py (learner's printing kept; expected_source -> source[0], expected_facts -> must_include fallbacks; CLI path arg, default golden set); src/answer.py answer(question, k=3) (hybrid top-k + LLM, citations resolved to {chunk_id, section_id, source}, invalid citations separated, end-to-end latency_ms, shared Qdrant client + BM25 index closed at exit); tests/test_answer.py (5 offline tests with fakes; 32 total pass).
+Run: Source-match 20/20; facts 50/66 (substring; GS-018 0/3 and GS-020 0/5 mostly wording, GS-001 2/4 real omission); latency 2.9–7.1 s per question. Exact-phrase brittleness now visible to reviewer; normalization not decided.
+Notebook updated (2026-12-13, approved): kept learner edits (cell 6 commented print, cell 17 import json + print payloads); TOP = 3; new steps 8 prompt + context (tokens, exact user message), 9 one generate_answer() call + no-LLM checks, 10 answer() end to end via notebook client (retriever param), 11 validation harness (closes notebook client; RUN_VALIDATION flag), 12 close both clients. Verified: all 37 cells executed in a kernel; saved without outputs. Backup of learner version: scratchpad notebook_backup.ipynb.
+
+README (2026-12-13): demo/ingestion-pipeline/README.md written for the project reviewer (setup, run commands, question file format, current results, notes, layout).
+REFLECTION (2026-12-13): demo/ingestion-pipeline/mp2_reflection.md drafted at learner request (worked / did not work / would change / one surprise + progression table). Learner points: dense worked, hybrid chosen for exact-identifier queries (accurate). Learner stated "top 3 to top 5 as both show same RRF" — AI corrected: change was top 5 -> top 3, reason Hit@3/Recall@3 = Hit@5/Recall@5 (RRF values always cluster; not evidence). "Would change" and "surprise" (intro chunk winning GS-001) drafted by AI from recorded findings; learner to confirm they reflect their view.
+
+Env + entry point (2026-12-14): demo/ingestion-pipeline/.env (key copied from root, git-ignored) + .env.example + folder .gitignore (.env, qdrant_data/, caches; evals/results kept tracked). Learner removed the hard-coded Vocareum DEFAULT_BASE_URL: OPENAI_BASE_URL now required in .env. mp2_rag.py (approved): terminal entry point, auto-ingest when empty, single-question + prompt loop, per-question errors don't end the loop, clear Qdrant-lock message. 34 tests pass; verified live (Ik3max -> SCC-01 cited).
+
+Predefined questions + validate (2026-12-14, approved): evals/predefined_questions.jsonl PQ-001..005 (Ik3max SCC-01, proximity yp CAR-05, transformer line current LF-03, skin ys CAR-03, AC resistance CAR-06 +02/03/05); golden-set fields; facts are numbers/code symbols (not Unicode formulas) to limit substring brittleness. Overlap: PQ-003 shares LF-03 with GS-015, PQ-005 shares CAR-06 with GS-019. mp2_rag.py validate(which) + --validate [all|golden|predefined] wraps learner's validate_against (k fixed at 3 there; --k not applied). Live: predefined Source-match 5/5, facts 14/14. 35 tests pass.
+
+Explicit ingest (2026-12-14, approved): mp2_rag.py ingest() + --ingest (embed first, then delete/recreate md_calc_specs; prints chunks per file, points stored); replaces --reingest. Learner chose: no auto-ingest; asking on an empty store exits with "run python mp2_rag.py --ingest". qdrant_data/ deleted at learner request so they can try first-time ingest. Verified ingest twice in a temp folder (86 points, no duplicates). 37 tests pass.

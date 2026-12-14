@@ -1,0 +1,6 @@
+openai
+python-dotenv
+pyyaml
+qdrant-client
+pytest
+rank_bm25
