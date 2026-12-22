@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrieval experiment journal</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="appbar">
+  <div class="appbar-inner">
+    <div class="brand">
+      <h1>Retrieval experiment journal</h1>
+      <p id="golden-line" class="muted">Loading runs…</p>
+    </div>
+    <form id="run-form" class="run-form" aria-label="Run an eval">
+      <label>Technique
+        <select id="run-mode"></select>
+      </label>
+      <label class="grow">What did you change?
+        <input id="run-note" type="text" maxlength="200" placeholder="e.g. 5 paraphrases instead of 3">
+      </label>
+      <button id="run-button" type="submit" class="primary">Run eval</button>
+    </form>
+  </div>
+  <div class="appbar-inner status-row">
+    <p id="run-status" class="status" role="status" aria-live="polite"></p>
+    <details id="run-log-box" hidden>
+      <summary>Run log</summary>
+      <pre id="run-log"></pre>
+    </details>
+  </div>
+</header>
+
+<main class="page">
+  <nav class="tabs" role="tablist" aria-label="Golden set" id="tabs"></nav>
+  <section class="metric-bar" id="metric-bar" aria-label="Metric settings"></section>
+  <section id="strip" class="strip" aria-label="Golden set summary"></section>
+
+  <div class="workspace">
+    <section class="panel journal" aria-labelledby="journal-title">
+      <div class="panel-head">
+        <div class="head-row">
+          <h2 id="journal-title">Experiments on this golden set</h2>
+          <div class="seg" id="view-switch" role="group" aria-label="View">
+            <button type="button" data-view="journal" aria-pressed="true">Experiments</button>
+            <button type="button" data-view="golden" aria-pressed="false">Golden set questions</button>
+          </div>
+        </div>
+        <p class="muted" id="view-hint"></p>
+      </div>
+
+      <div id="view-journal">
+        <div class="scroll">
+          <table class="journal-table" id="journal"></table>
+        </div>
+        <details class="explain">
+          <summary>How to read the small print</summary>
+          <dl>
+            <dt>Small numbers under a score</dt><dd>Change from the previous run in this table. Recorded runs (typed in from notes) are never used as the base.</dd>
+            <dt>"of 46% possible"</dt><dd>Most questions have only one expected section, so precision can never reach 100%. This is the best score your labels allow.</dd>
+            <dt>Not measured</dt><dd>That metric did not exist yet when the run was made, or a recorded run kept only some numbers.</dd>
+          </dl>
+        </details>
+      </div>
+
+      <div id="view-golden" hidden>
+        <div class="golden-tools" id="golden-tools"></div>
+        <div class="scroll">
+          <table class="golden-table" id="golden"></table>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel detail" aria-labelledby="detail-title">
+      <h2 id="detail-title">Select a run</h2>
+      <div id="detail-body"><p class="muted">Pick a row in the journal.</p></div>
+    </aside>
+  </div>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

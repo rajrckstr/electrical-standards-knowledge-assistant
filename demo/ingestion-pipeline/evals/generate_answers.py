@@ -16,7 +16,7 @@ import argparse
 import json
 from datetime import datetime
 
-from evals.retrieval_eval import GOLDEN_PATH, RESULTS_DIR, load_golden, rank_questions
+from evals.retrieval_eval import GOLDEN_PATH, GOLDEN_VERSION, RESULTS_DIR, golden_fingerprint, load_golden, rank_questions
 from src.embedding.embedding import embed_texts
 from src.generation.llm import CHAT_MODEL, TEMPERATURE, check_answer, generate_answer
 from src.retrieval.hybrid import FUSION_DEPTH, RRF_K
@@ -119,6 +119,7 @@ def main():
 
     meta = {"model": CHAT_MODEL, "temperature": TEMPERATURE, "top_k": args.top_k, "rrf_k": RRF_K,
             "fusion_depth": FUSION_DEPTH, "golden_set": GOLDEN_PATH.name,
+            "golden_version": GOLDEN_VERSION, "golden_sha": golden_fingerprint(),
             "run_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "prompt_tokens": sum(r["prompt_tokens"] or 0 for r in records),
             "completion_tokens": sum(r["completion_tokens"] or 0 for r in records)}

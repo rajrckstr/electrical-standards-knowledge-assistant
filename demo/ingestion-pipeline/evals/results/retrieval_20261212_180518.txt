@@ -1,0 +1,216 @@
+Retrieval eval  |  collection: md_calc_specs  |  model: text-embedding-3-small  |  2026-12-12 18:05:18
+Golden set: golden_set.jsonl (20 questions)  |  retrieved per question: top 5
+
+SUMMARY (mean over all questions)
+                             k=1     k=3     k=5
+  Section Hit@k             0.85    1.00    1.00
+  Section Recall@k          0.75    0.93    0.93
+  File Hit@k                1.00    1.00    1.00
+  File Recall@k             0.97    0.97    0.97
+
+BY DIFFICULTY (section level)
+  easy   (14)  Hit@1 0.93  Hit@3 1.00  Hit@5 1.00   |   Recall@1 0.93  Recall@3 1.00  Recall@5 1.00
+  medium ( 4)  Hit@1 0.75  Hit@3 1.00  Hit@5 1.00   |   Recall@1 0.38  Recall@3 0.75  Recall@5 0.75
+  hard   ( 2)  Hit@1 0.50  Hit@3 1.00  Hit@5 1.00   |   Recall@1 0.25  Recall@3 0.75  Recall@5 0.75
+
+PER QUESTION  (* = expected section)
+----------------------------------------------------------------------------------------------------
+GS-001 [easy] What default voltage factors cmax and cmin does the impedance service use for the MV network supply impedance?
+  expected sections: NSI-01   files: 01_network_supply_impedance.md
+  1.   MV-NSI-intro 0.721  01_network_supply_impedance.md  | MV Network Supply (Utility Source) Impedance
+  2. * NSI-01       0.659  01_network_supply_impedance.md  | Source impedance magnitude (min and max)
+  3.   MV-SCC-intro 0.645  06_short_circuit_currents.md  | MV Short-Circuit Currents and Peak Current
+  4.   NSI-02       0.617  01_network_supply_impedance.md  | Source reactance from the R/X ratio
+  5.   MV-TRI-intro 0.600  02_transformer_impedance.md  | MV/LV Transformer Impedance and Correction Factor KtMax
+  section: Hit@1 0 Recall@1 0.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-002 [easy] How is the zero-sequence impedance of the utility network supply obtained, and does the same factor apply to MV cables?
+  expected sections: NSI-04   files: 01_network_supply_impedance.md
+  1. * NSI-04       0.746  01_network_supply_impedance.md  | Source sequence impedances (Z1, Z2, Z0)
+  2.   MV-CSI-intro 0.694  04_cable_sequence_impedance.md  | MV Cable Sequence Impedance (IEC TR 60909-2 Table 7, IEC 60909-3)
+  3.   MV-NSI-intro 0.691  01_network_supply_impedance.md  | MV Network Supply (Utility Source) Impedance
+  4.   NSI-01       0.652  01_network_supply_impedance.md  | Source impedance magnitude (min and max)
+  5.   CSI-06       0.619  04_cable_sequence_impedance.md  | Base zero-sequence impedance Z′0 (IEC TR 60909-2 Eq. 11)
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-003 [easy] An 800 kVA MV/LV transformer has no TRShortCircuitRelativeVoltage given. What ukr does the impedance service use?
+  expected sections: TRI-01   files: 02_transformer_impedance.md
+  1. * TRI-01       0.662  02_transformer_impedance.md  | Short-circuit voltage ukr (user value or default table)
+  2.   MV-TRI-intro 0.629  02_transformer_impedance.md  | MV/LV Transformer Impedance and Correction Factor KtMax
+  3.   TRI-02       0.619  02_transformer_impedance.md  | Transformer impedance, resistance and reactance
+  4.   TRI-05       0.588  02_transformer_impedance.md  | Transformer sequence set
+  5.   MV-NSI-intro 0.585  01_network_supply_impedance.md  | MV Network Supply (Utility Source) Impedance
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-004 [easy] What temperature coefficients α20 does the code use to correct conductor DC resistance for copper and aluminium?
+  expected sections: CAR-02   files: 03_cable_ac_resistance.md
+  1. * CAR-02       0.672  03_cable_ac_resistance.md  | Temperature-corrected DC resistance R′
+  2.   CAR-01       0.627  03_cable_ac_resistance.md  | DC resistance at 20 °C (R20)
+  3.   TW-02        0.617  10_cable_thermal_withstand.md  | Material constants K and β (IEC 60949 Table 1)
+  4.   CS-02        0.486  09_mv_cable_sizing_iec60502.md  | Correction factors (IEC path)
+  5.   CAR-05       0.481  03_cable_ac_resistance.md  | Proximity-effect factor yp
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-005 [easy] What is the DC resistance at 20 °C of a 95 mm² aluminium conductor in the code's resistance table, and what unit does the code compute in?
+  expected sections: CAR-01   files: 03_cable_ac_resistance.md
+  1. * CAR-01       0.692  03_cable_ac_resistance.md  | DC resistance at 20 °C (R20)
+  2.   CAR-02       0.653  03_cable_ac_resistance.md  | Temperature-corrected DC resistance R′
+  3.   TW-02        0.556  10_cable_thermal_withstand.md  | Material constants K and β (IEC 60949 Table 1)
+  4.   MV-CAR-intro 0.495  03_cable_ac_resistance.md  | MV Cable Conductor AC Resistance (IEC 60287-1-1)
+  5.   CAR-06       0.490  03_cable_ac_resistance.md  | Final AC conductor resistance R′L
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-006 [easy] What happens if the AC resistance calculation is run for a 10 mm² copper MV cable?
+  expected sections: CAR-01   files: 03_cable_ac_resistance.md
+  1. * CAR-01       0.696  03_cable_ac_resistance.md  | DC resistance at 20 °C (R20)
+  2.   MV-CAR-intro 0.679  03_cable_ac_resistance.md  | MV Cable Conductor AC Resistance (IEC 60287-1-1)
+  3.   CAR-02       0.663  03_cable_ac_resistance.md  | Temperature-corrected DC resistance R′
+  4.   CAR-06       0.652  03_cable_ac_resistance.md  | Final AC conductor resistance R′L
+  5.   TW-08        0.616  10_cable_thermal_withstand.md  | Worked examples (Confluence)
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-007 [easy] What electrical soil resistivity does the code use for soil type 'clay' when computing the earth penetration depth δ?
+  expected sections: CSI-03   files: 04_cable_sequence_impedance.md
+  1. * CSI-03       0.616  04_cable_sequence_impedance.md  | Equivalent earth penetration depth δ
+  2.   CAR-01       0.390  03_cable_ac_resistance.md  | DC resistance at 20 °C (R20)
+  3.   FIA-04       0.389  05_fault_impedance_assembly.md  | Earth-fault denominator impedance (Ike2e, Ik2EL2, Ik2EL3)
+  4.   CSI-09       0.383  04_cable_sequence_impedance.md  | Zero sequence with sheath earthed at both ends (Case 3, Eq. 16)
+  5.   CS-02        0.379  09_mv_cable_sizing_iec60502.md  | Correction factors (IEC path)
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-008 [easy] What are the base installation conditions for IEC 60502-2 MV cable ratings (ambient temperatures, burial depth and soil thermal resistivity)?
+  expected sections: CS-01   files: 09_mv_cable_sizing_iec60502.md
+  1. * CS-01        0.740  09_mv_cable_sizing_iec60502.md  | IEC 60502-2 basis and scope (Confluence)
+  2.   TW-03        0.625  10_cable_thermal_withstand.md  | Temperature selection (θf and θi)
+  3.   CS-02        0.617  09_mv_cable_sizing_iec60502.md  | Correction factors (IEC path)
+  4.   CSI-03       0.590  04_cable_sequence_impedance.md  | Equivalent earth penetration depth δ
+  5.   CS-07        0.579  09_mv_cable_sizing_iec60502.md  | MV cable sizing outputs
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-009 [easy] What are the IEC 60949 material constants K and β for a copper conductor?
+  expected sections: TW-02   files: 10_cable_thermal_withstand.md
+  1. * TW-02        0.779  10_cable_thermal_withstand.md  | Material constants K and β (IEC 60949 Table 1)
+  2.   TW-01        0.597  10_cable_thermal_withstand.md  | IEC 60949 adiabatic equation
+  3.   CAR-02       0.589  03_cable_ac_resistance.md  | Temperature-corrected DC resistance R′
+  4.   TW-04        0.589  10_cable_thermal_withstand.md  | Permissible thermal duty k2s2 (code)
+  5.   CAR-01       0.576  03_cable_ac_resistance.md  | DC resistance at 20 °C (R20)
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-010 [easy] Which initial and final conductor temperatures are used for an XLPE-insulated cable in the thermal withstand check?
+  expected sections: TW-03   files: 10_cable_thermal_withstand.md
+  1. * TW-03        0.710  10_cable_thermal_withstand.md  | Temperature selection (θf and θi)
+  2.   TW-08        0.614  10_cable_thermal_withstand.md  | Worked examples (Confluence)
+  3.   TW-02        0.567  10_cable_thermal_withstand.md  | Material constants K and β (IEC 60949 Table 1)
+  4.   TW-04        0.567  10_cable_thermal_withstand.md  | Permissible thermal duty k2s2 (code)
+  5.   MV-TW-intro  0.559  10_cable_thermal_withstand.md  | MV Cable Short-Circuit Thermal Withstand (IEC 60949)
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-011 [easy] What are the IEC IDMT coefficients A and P for the Very Inverse (VI) curve, and what is the trip-time formula?
+  expected sections: RLY-01   files: 11_relay_clearing_time_and_coordination.md
+  1. * RLY-01       0.747  11_relay_clearing_time_and_coordination.md  | IEC IDMT inverse-time trip time
+  2.   RLY-06       0.477  11_relay_clearing_time_and_coordination.md  | Worked example (computed from RLY-01…RLY-04)
+  3.   TRI-05       0.472  02_transformer_impedance.md  | Transformer sequence set
+  4.   RLY-02       0.460  11_relay_clearing_time_and_coordination.md  | High-set stage and relay trip selection
+  5.   MV-RLY-intro 0.459  11_relay_clearing_time_and_coordination.md  | Relay IDMT Trip Time, Fault Clearing Time, Cable Thermal Stress and Coordination (Manual mode)
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-012 [easy] What values are used for the circuit-breaker breaking time C and the trip-path delay D in the complete fault clearing time?
+  expected sections: RLY-03   files: 11_relay_clearing_time_and_coordination.md
+  1. * RLY-03       0.668  11_relay_clearing_time_and_coordination.md  | Relay accuracy allowance and complete clearing time
+  2.   MV-RLY-intro 0.602  11_relay_clearing_time_and_coordination.md  | Relay IDMT Trip Time, Fault Clearing Time, Cable Thermal Stress and Coordination (Manual mode)
+  3.   RLY-01       0.593  11_relay_clearing_time_and_coordination.md  | IEC IDMT inverse-time trip time
+  4.   RLY-02       0.573  11_relay_clearing_time_and_coordination.md  | High-set stage and relay trip selection
+  5.   RLY-05       0.547  11_relay_clearing_time_and_coordination.md  | Primary/backup coordination gap
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-013 [easy] Can the breaker service compute protection-device parameters for a system with a line-to-line voltage of 690 V?
+  expected sections: PD-01   files: 12_protection_device_parameters.md
+  1. * PD-01        0.665  12_protection_device_parameters.md  | Voltage validation
+  2.   MV-PD-intro  0.597  12_protection_device_parameters.md  | MV Protection Device Parameters (Circuit Breaker, Fuse, Switch) and Isd/Tsd Coordination
+  3.   PD-04        0.543  12_protection_device_parameters.md  | Short-time withstand, making capacity and SC protection rating
+  4.   PD-02        0.525  12_protection_device_parameters.md  | Breaking capacity by pole configuration (circuit breaker)
+  5.   PD-03        0.512  12_protection_device_parameters.md  | Minimum rated current (over-rating factor)
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-014 [easy] What happens if a 4000 kVA transformer is modelled without a user-supplied short-circuit voltage?
+  expected sections: TRI-01   files: 02_transformer_impedance.md
+  1. * TRI-01       0.546  02_transformer_impedance.md  | Short-circuit voltage ukr (user value or default table)
+  2.   MV-TRI-intro 0.537  02_transformer_impedance.md  | MV/LV Transformer Impedance and Correction Factor KtMax
+  3.   TRI-05       0.497  02_transformer_impedance.md  | Transformer sequence set
+  4.   TRI-04       0.482  02_transformer_impedance.md  | Transformer zero-sequence resistance (secondary grounding)
+  5.   MV-SCC-intro 0.474  06_short_circuit_currents.md  | MV Short-Circuit Currents and Peak Current
+  section: Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-015 [medium] An MV/LV transformer rated 1,000,000 VA with a design power factor of 0.8 is on an 11 kV network with no upstream voltage drop. What S, P, Q and line current does the load-flow service report, and how does the current change if there is an upstream voltage drop?
+  expected sections: LF-03   files: 08_mv_load_flow.md
+  1.   MV-LF-intro  0.707  08_mv_load_flow.md  | MV Load Flow (Power and Current)
+  2. * LF-03        0.706  08_mv_load_flow.md  | Transformer line current
+  3.   LF-02        0.681  08_mv_load_flow.md  | Transformer apparent, active and reactive power
+  4.   LF-01        0.632  08_mv_load_flow.md  | Network voltage with upstream voltage drop
+  5.   LF-04        0.627  08_mv_load_flow.md  | Upstream aggregation (busbars, cables, network supply)
+  section: Hit@1 0 Recall@1 0.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-016 [medium] During thermal-withstand resizing, a PVC-insulated copper cable moves from 300 mm² to 400 mm². What happens to the final temperature θf, and which θf applies to a 2 × 185 mm² parallel run?
+  expected sections: TW-03, TW-08   files: 10_cable_thermal_withstand.md
+  1. * TW-03        0.698  10_cable_thermal_withstand.md  | Temperature selection (θf and θi)
+  2. * TW-08        0.610  10_cable_thermal_withstand.md  | Worked examples (Confluence)
+  3.   TW-07        0.607  10_cable_thermal_withstand.md  | Required CSA for breaking-capacity duty (resize formula)
+  4.   TW-04        0.593  10_cable_thermal_withstand.md  | Permissible thermal duty k2s2 (code)
+  5.   TW-01        0.543  10_cable_thermal_withstand.md  | IEC 60949 adiabatic equation
+  section: Hit@1 1 Recall@1 0.50  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-017 [medium] A phase-stage relay uses the Normal Inverse curve with TMS = 0.1 and a pickup of 1,000 A, and it sees a fault current of 10,000 A. What are the relay trip time, accuracy allowance B, complete clearing time and let-through energy Wcalc, and does a Cu 185 mm² PVC 70/160 °C cable pass?
+  expected sections: RLY-04, RLY-06   files: 11_relay_clearing_time_and_coordination.md
+  1. * RLY-06       0.716  11_relay_clearing_time_and_coordination.md  | Worked example (computed from RLY-01…RLY-04)
+  2.   RLY-02       0.677  11_relay_clearing_time_and_coordination.md  | High-set stage and relay trip selection
+  3.   TW-08        0.660  10_cable_thermal_withstand.md  | Worked examples (Confluence)
+  4.   RLY-01       0.658  11_relay_clearing_time_and_coordination.md  | IEC IDMT inverse-time trip time
+  5.   RLY-03       0.643  11_relay_clearing_time_and_coordination.md  | Relay accuracy allowance and complete clearing time
+  section: Hit@1 1 Recall@1 0.50  Hit@3 1 Recall@3 0.50  Hit@5 1 Recall@5 0.50
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-018 [medium] What is the tabulated current rating in amperes of a 240 mm² copper XLPE MV cable buried directly in ground under IEC 60502-2?
+  expected sections: MV-CS-intro, CS-01   files: 09_mv_cable_sizing_iec60502.md
+  1. * CS-01        0.662  09_mv_cable_sizing_iec60502.md  | IEC 60502-2 basis and scope (Confluence)
+  2.   TW-08        0.618  10_cable_thermal_withstand.md  | Worked examples (Confluence)
+  3.   CS-04        0.612  09_mv_cable_sizing_iec60502.md  | Required current per cable Iz′ (Izth)
+  4.   CS-02        0.597  09_mv_cable_sizing_iec60502.md  | Correction factors (IEC path)
+  5.   CS-07        0.596  09_mv_cable_sizing_iec60502.md  | MV cable sizing outputs
+  section: Hit@1 1 Recall@1 0.50  Hit@3 1 Recall@3 0.50  Hit@5 1 Recall@5 0.50
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+----------------------------------------------------------------------------------------------------
+GS-019 [hard] For the maximum three-phase short-circuit current Ik3max and its peak value at an MV cable, trace which voltage factor, impedance set, network short-circuit power, R/X ratio, and conductor temperature are used across the impedance and short-circuit services.
+  expected sections: NSI-01, CAR-02, SCC-01, SCC-06   files: 01_network_supply_impedance.md, 03_cable_ac_resistance.md, 06_short_circuit_currents.md
+  1.   MV-SCC-intro 0.700  06_short_circuit_currents.md  | MV Short-Circuit Currents and Peak Current
+  2. * SCC-01       0.681  06_short_circuit_currents.md  | Three-phase short-circuit current Ik3
+  3. * SCC-06       0.672  06_short_circuit_currents.md  | Peak short-circuit current ip
+  4.   SCC-03       0.668  06_short_circuit_currents.md  | Single-phase (line-to-earth) short-circuit current Ik1
+  5.   SCC-02       0.666  06_short_circuit_currents.md  | Two-phase short-circuit current Ik2
+  section: Hit@1 0 Recall@1 0.00  Hit@3 1 Recall@3 0.50  Hit@5 1 Recall@5 0.50
+  file:    Hit@1 1 Recall@1 0.33  Hit@3 1 Recall@3 0.33  Hit@5 1 Recall@5 0.33
+----------------------------------------------------------------------------------------------------
+GS-020 [hard] A three-core (multi-core) MV cable has its metallic sheath present, earthed at both ends with bonding 'BothEnds', and valid sheath radii and resistance. Does the code apply the sheath-earthed-at-both-ends (Case 3) sequence impedance equations? Which equations are used, and what spacing d applies?
+  expected sections: CSI-02, CSI-07   files: 04_cable_sequence_impedance.md
+  1. * CSI-07       0.652  04_cable_sequence_impedance.md  | Sheath/screen and armour branch decision
+  2.   MV-CSI-intro 0.632  04_cable_sequence_impedance.md  | MV Cable Sequence Impedance (IEC TR 60909-2 Table 7, IEC 60909-3)
+  3. * CSI-02       0.616  04_cable_sequence_impedance.md  | Equivalent geometric mean distance d (GMD)
+  4.   CSI-04       0.600  04_cable_sequence_impedance.md  | Base positive-sequence impedance Z′1 (IEC TR 60909-2 Eq. 10)
+  5.   CSI-08       0.589  04_cable_sequence_impedance.md  | Positive sequence with sheath earthed at both ends (Case 3, Eq. 15)
+  section: Hit@1 1 Recall@1 0.50  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
+  file:    Hit@1 1 Recall@1 1.00  Hit@3 1 Recall@3 1.00  Hit@5 1 Recall@5 1.00
