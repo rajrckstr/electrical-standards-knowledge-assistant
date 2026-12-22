@@ -16,6 +16,8 @@ Each step followed the same loop: decide the design, implement it, measure it ag
 | 8 | Generation | Grounded JSON answers with per-sentence citations, refusal sentence and `missing_information` | 20/20 valid JSON, 0 citations outside the context, expected section cited 20/20 |
 | 9 | Context size | Top 5 → top 3 chunks | Hit@3 = Hit@5 and Recall@3 = Recall@5; input tokens −21%; no automatic check got worse |
 | 10 | Validation | Harness for review: cited source + expected facts per question | Source-match 20/20; facts 50/66 |
+| 11 | Reranking | Tried a cross-encoder (`ms-marco-MiniLM-L-6-v2`) on the hybrid top 20; removed it | Recall@3 0.95 → 0.90; on both hard questions the second expected section fell from rank 2 to rank 8 |
+| 12 | RAG-Fusion (multi-query) | Tried the question plus 3 paraphrases, hybrid search for each, fused with RRF; not adopted, kept as an eval-only experiment | Hit@1 0.90 → 0.95 but Recall@3 0.94 → 0.92 (golden set v3); the hard question GS-021 did not move |
 
 ## What worked
 
@@ -32,6 +34,8 @@ Each step followed the same loop: decide the design, implement it, measure it ag
 - **Hybrid did not fix the intro-first misses.** For GS-001, dense ranked intro 1 / NSI-01 2 and BM25 ranked them 2 / 3. RRF can only reorder chunks when the two lists disagree; here they agreed.
 - **The original GS-019.** It needed four sections from three files in one multi-part question. A single blended query vector retrieved only file 06. I replaced the question rather than solving multi-hop retrieval.
 - **Metadata filters.** With one document type and every file listed, the filter removed nothing. The `standards` field lists standards cited in the sources, per document, as free text (`IEC 60502-2 Annex B (Tables B.2–B.23)`), so an exact-match filter on `IEC 60502-2` excluded the one file actually about it.
+- **Cross-encoder reranking.** I reranked the hybrid top 20 with `cross-encoder/ms-marco-MiniLM-L-6-v2` and removed it from the pipeline, because it does not support the hard questions and makes them worse. Section Hit@1 stayed at 0.90, Recall@3 and Recall@5 dropped from 0.95 to 0.90, and file Recall@1 dropped from 1.00 to 0.90. Only GS-015 improved (LF-03 moved from rank 2 to rank 1). On the two hard questions, which each need two sections, the reranker kept the first section but pushed the second one from rank 2 to rank 8 (CAR-06 for GS-019, CSI-02 for GS-020), so with top 3 sent to the LLM half the evidence was lost. A cross-encoder scores each chunk alone against the question, so it cannot keep two sections that are only useful together, and this model was trained on web search passages, not formulas and code identifiers. It also did not fix the intro-first problem: for GS-001 it moved the short-circuit intro to rank 1, a chunk from the wrong file. Reranking all 86 chunks gave the same results as reranking the top 20.
+- **RAG-Fusion (multi-query).** On golden set v3 (21 questions) I ran each question plus 3 gpt-4o-mini paraphrases (temperature 0, cached) through hybrid search and fused the four rankings with RRF, and compared it with plain hybrid on the same set. Section Hit@1 rose from 0.90 to 0.95 (19 → 20 of 21): GS-015 improved (LF-03 from rank 2 to 1) and on GS-021 SCC-06 moved to rank 1 while SCC-01 dropped from 1 to 2. Recall@3 fell from 0.94 to 0.92, because GS-017's TW-08 moved from rank 2 to rank 5, out of the top 3, and GS-020's CSI-02 slipped from 2 to 3. Precision@3 went from 0.41 to 0.40 and file Precision@3 from 0.86 to 0.89. The question I hoped it would help, GS-021, did not improve where it matters: NSI-01 stayed at rank 12 and CAR-02 at rank 33 under every paraphrase, because the paraphrases reuse the same technical words, so each query retrieves the same chunks. GS-001 did not move either (all four queries rank the intro chunk first). It costs four searches instead of one, plus one paraphrase call per new question (cached afterwards). I decided it is not worth it for my requirement, so `answer()` and `mp2_rag.py` still use plain hybrid; the `--mode fusion` experiment and its runs (#8 and #9) stay in the dashboard as a recorded observation.
 - **Exact-substring fact matching.** 50/66 understates answer quality: `Eq. (10)` vs "Eq. 10" and `multicore` vs "multi-core" count as misses. A few misses are real omissions (GS-001 leaves out `Zq,min` / `Zq,max`).
 
 ## What I would change
@@ -55,4 +59,4 @@ Each step followed the same loop: decide the design, implement it, measure it ag
 | Answers | 20/20 valid JSON · 0 citations outside context · expected section cited 20/20 |
 | Validation harness | Source-match 20/20 · facts 50/66 (substring) |
 | Input tokens per golden run | about 31k (top 3) |
-| Tests | 32 passing, offline |
+| Tests | 58 passing, offline |
